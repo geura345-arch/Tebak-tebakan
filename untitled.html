@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Game Tebak Pahlawan</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #74ebd5, #9face6);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .game-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      padding: 30px;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .clue {
+      font-size: 1.1rem;
+      margin: 20px 0;
+      font-style: italic;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .result {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .score {
+      font-size: 1.3rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🎖️ Tebak Nama Pahlawan</h1>
+  <div class="clue" id="clue">Clue akan muncul di sini...</div>
+  <input type="text" id="answer" placeholder="Ketik nama pahlawan..." />
+  <button onclick="submitAnswer()">Kirim Jawaban</button>
+  <div class="result" id="result"></div>
+  <div class="score" id="score"></div>
+</div>
+
+<!-- AUDIO -->
+<audio id="bg-music" src="bg-music.mp3" loop autoplay></audio>
+<audio id="sound-correct" src="correct.mp3"></audio>
+<audio id="sound-wrong" src="wrong.mp3"></audio>
+
+<script>
+  const tokohPahlawan = [
+    {
+      nama: "Ir.Soekarno",
+      clue: "Proklamator kemerdekaan Indonesia dan Presiden pertama Republik Indonesia."
+    },
+    {
+      nama: "Mohammad Hatta",
+      clue: "Wakil Presiden pertama Indonesia, dikenal sebagai Bapak Koperasi."
+    },
+    {
+      nama: "Fatmawati",
+      clue: "Istri Presiden pertama Indonesia yang menjahit bendera pusaka Merah Putih."
+    },
+    {
+      nama: "Sayuti Melik",
+      clue: "Pengetik naskah proklamasi kemerdekaan Indonesia."
+    },
+    {
+      nama: "Latief Hendradiningrat",
+      clue: "tokoh yang mengibarkan bendera merah putih adalah."
+    },
+    {
+      nama: "Suhud Sastro Kusumo",
+      clue: "Tokoh yang memegang bendera merah putih agar tidak jatuh / mengenai tanah adalah"
+    }
+  ];
+
+  let currentIndex = 0;
+  let score = 0;
+
+  // Audio elements
+  const bgMusic = document.getElementById('bg-music');
+  const soundCorrect = document.getElementById('sound-correct');
+  const soundWrong = document.getElementById('sound-wrong');
+
+  // Autoplay fix for some browsers (play after user interacts)
+  document.body.addEventListener('click', () => {
+    bgMusic.play().catch(() => {});
+  }, { once: true });
+
+  // Acak urutan pahlawan
+  tokohPahlawan.sort(() => Math.random() - 0.5);
+
+  function tampilkanClue() {
+    if (currentIndex < tokohPahlawan.length) {
+      document.getElementById("clue").textContent = tokohPahlawan[currentIndex].clue;
+      document.getElementById("answer").value = "";
+      document.getElementById("result").textContent = "";
+    } else {
+      akhirPermainan();
+    }
+  }
+
+  function submitAnswer() {
+    const userAnswer = document.getElementById("answer").value.trim().toLowerCase();
+    const correctAnswer = tokohPahlawan[currentIndex].nama.toLowerCase();
+
+    if (userAnswer === correctAnswer) {
+      document.getElementById("result").textContent = "✅ Benar!";
+      score++;
+      soundCorrect.play();
+    } else {
+      document.getElementById("result").textContent = `❌ Salah. Jawaban: ${tokohPahlawan[currentIndex].nama}`;
+      soundWrong.play();
+    }
+
+    currentIndex++;
+    setTimeout(tampilkanClue, 1500);
+  }
+
+  function akhirPermainan() {
+    document.getElementById("clue").textContent = "Permainan selesai!";
+    document.getElementById("answer").style.display = "none";
+    document.querySelector("button").style.display = "none";
+    document.getElementById("score").textContent = `Skor Anda: ${score} dari ${tokohPahlawan.length}`;
+  }
+
+  // Mulai game
+  tampilkanClue();
+</script>
+
+</body>
+</html>
